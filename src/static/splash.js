@@ -134,7 +134,7 @@ function runComputeBenchmark() {
         // Timed micro-benchmark: 350 glyph writes with alternating color states + canvas blit
         const t0 = performance.now();
         for (let i = 0; i < 350; i++) {
-            bCtx.fillStyle = (i & 1) ? '#38bdf8' : '#1e3a8a';
+            bCtx.fillStyle = (i & 1) ? '#cccccc' : '#333333';
             bCtx.fillText((i & 1) ? '1' : '0', (i % 20) * 8, ((i / 20) | 0) * 8);
         }
         bCtx.drawImage(benchCanvas, 0, 0, 80, 45);
@@ -321,12 +321,24 @@ const RISCV_INSTRUCTION_CORPUS = [
     "I thought what I'd do was, I'd pretend I was one of those... "
 ];
 
+const GRAY16_PALETTE = [
+    '#000000', '#111111', '#222222', '#333333',
+    '#444444', '#555555', '#666666', '#777777',
+    '#888888', '#999999', '#aaaaaa', '#bbbbbb',
+    '#cccccc', '#dddddd', '#eeeeee', '#ffffff'
+];
+
+function gray16(norm) {
+    const idx = Math.max(0, Math.min(15, Math.round(norm * 15)));
+    return GRAY16_PALETTE[idx];
+}
+
 const CODE_RAIN_NOISE_PALETTE = [
-    'rgba(30, 58, 138, 0.65)',
-    'rgba(37, 99, 235, 0.75)',
-    'rgba(2, 132, 199, 0.85)',
-    'rgba(56, 189, 248, 0.90)',
-    'rgba(125, 211, 252, 0.80)'
+    '#333333',
+    '#555555',
+    '#777777',
+    '#999999',
+    '#bbbbbb'
 ];
 
 // Diverse character sets for high-contrast alpine massif & atmospheric sky
@@ -348,17 +360,16 @@ function pickGlyph(tokenIdx, rowIdx, mtnPix) {
     return (mtnPix && mtnPix.glyphSet) ? mtnPix.glyphSet[idx & 15] : SKY_CHARS[idx & 15];
 }
 
-// Atmospheric digital sky color model: fills top half with luminous nocturnal code rain blues
+// Atmospheric digital sky grayscale model: fills top half with monochrome 16-level terminal shades
 function getSkyColor(yn) {
-    // Smooth atmospheric nocturnal twilight gradient
     if (yn <= 0.12) {
-        return 'rgba(23, 37, 84, 0.75)'; // Deep midnight navy
+        return '#222222';
     } else if (yn <= 0.26) {
-        return 'rgba(30, 58, 138, 0.80)'; // Royal navy blue
+        return '#333333';
     } else if (yn <= 0.40) {
-        return 'rgba(2, 132, 199, 0.80)'; // Cerulean
+        return '#444444';
     } else {
-        return 'rgba(37, 99, 235, 0.82)'; // Soft twilight blue
+        return '#555555';
     }
 }
 
@@ -389,7 +400,7 @@ function buildMountainGrid(nRows, nCols) {
                     starGlyph,
                     type: 'sky',
                     glyphSet: SKY_CHARS,
-                    color: isStar ? 'rgba(186, 230, 253, 0.95)' : getSkyColor(yn)
+                    color: isStar ? '#eeeeee' : getSkyColor(yn)
                 };
             } else {
                 const isSnow = yn < crestY + 0.12;
@@ -399,7 +410,7 @@ function buildMountainGrid(nRows, nCols) {
                     isMtn: true,
                     type: isSnow ? 'snow' : 'mountain',
                     glyphSet: isSnow ? SNOW_CHARS : SLOPE_CHARS,
-                    color: isSnow ? 'rgb(240, 248, 255)' : 'rgb(56, 189, 248)'
+                    color: isSnow ? '#eeeeee' : '#888888'
                 };
             }
         }
@@ -580,23 +591,27 @@ function buildGridFromImage(img, nRows, nCols) {
     const rawCrest = new Int32Array(nCols);
     for (let c = 0; c < nCols; c++) {
         let crest = -1;
+        const topIdx = (1 * nCols + c) * 4;
+        let maxSkyLum = (0.299 * imgData[topIdx] + 0.587 * imgData[topIdx + 1] + 0.114 * imgData[topIdx + 2]) / 255.0;
         for (let r = Math.max(1, Math.round(nRows * 0.05)); r < Math.round(nRows * 0.75); r++) {
             const idx = (r * nCols + c) * 4;
             const red = imgData[idx];
             const green = imgData[idx + 1];
             const blue = imgData[idx + 2];
             const lum = (0.299 * red + 0.587 * green + 0.114 * blue) / 255.0;
-            const diffBR = blue - red;
 
-            // Mountain signature:
-            // 1. Alpenglow: red > 75 && red > blue + 10
-            // 2. Glacial snow: lum >= 0.24
-            // 3. Craggy rock / dark shadow ridge: diffBR < 25 && (lum < 0.14 || red >= 35)
-            const isMtn = (red > 75 && red > blue + 10) || (lum >= 0.24) || (diffBR < 25 && (lum < 0.14 || red >= 35));
+            // Mountain crest signature in grayscale (or color):
+            // 1. Bright snow / sunlit peak (lum >= 0.26) or warm alpenglow
+            // 2. Dark silhouetted ridge dropping sharply below twilight sky above
+            const isMtn = (lum >= 0.26) ||
+                (red > 75 && red > blue + 10) ||
+                (maxSkyLum >= 0.10 && lum < maxSkyLum - 0.04) ||
+                (r > nRows * 0.18 && lum < 0.06);
             if (isMtn) {
                 crest = r;
                 break;
             }
+            if (lum > maxSkyLum) maxSkyLum = lum;
         }
         rawCrest[c] = crest;
     }
@@ -665,7 +680,7 @@ function buildGridFromImage(img, nRows, nCols) {
                     starGlyph,
                     type: 'sky',
                     glyphSet: SKY_CHARS,
-                    color: isStar ? 'rgba(186, 230, 253, 0.95)' : getSkyColor(yn)
+                    color: isStar ? '#eeeeee' : getSkyColor(yn)
                 };
                 continue;
             }
@@ -676,64 +691,32 @@ function buildGridFromImage(img, nRows, nCols) {
             const blue = imgData[idx + 2];
             const lum = (0.299 * red + 0.587 * green + 0.114 * blue) / 255.0;
 
-            // 1. Warm Golden Alpenglow on summit horn and sunlit knife-edge ridges
-            const isAlpenglow = (red > 150 && green > 100 && red > blue + 35);
+            let type;
+            let glyphSet;
+            let fill;
+            let color;
 
-            // Quantize to steps of 6 for high-efficiency run-length grouping in Canvas 2D
-            let qr = Math.min(255, Math.round(red / 6) * 6);
-            let qg = Math.min(255, Math.round(green / 6) * 6);
-            let qb = Math.min(255, Math.round(blue / 6) * 6);
-
-            let type = 'mountain';
-            let glyphSet = SLOPE_CHARS;
-            let fill = lum;
-
-            if (isAlpenglow) {
-                type = 'alpenglow';
+            if (lum >= 0.68) {
+                type = 'peak';
                 glyphSet = ALPENGLOW_CHARS;
                 fill = 1.0;
-                qr = 254;
-                qg = 222;
-                qb = Math.min(95, qb);
+                color = gray16(Math.min(1.0, lum * 1.12 + 0.08));
             } else if (lum >= 0.32) {
-                type = 'snow'; // Pristine glacial snowfields and cirques
+                type = 'snow';
                 glyphSet = SNOW_CHARS;
-                fill = Math.min(1.0, lum * 1.35);
-                qr = Math.min(255, Math.round(red * 1.25 + 28));
-                qg = Math.min(255, Math.round(green * 1.22 + 32));
-                qb = Math.min(255, Math.max(Math.round(blue * 1.18 + 32), 195));
-                if (lum >= 0.55) {
-                    qr = Math.max(qr, 220);
-                    qg = Math.max(qg, 238);
-                    qb = Math.max(qb, 255);
-                }
-            } else if (green > red * 1.08 && green > blue * 0.88 && lum < 0.35) {
-                type = 'tree'; // Deep spruce pine forest at base
-                glyphSet = TREE_CHARS;
-                fill = 0.55;
-                qr = Math.round(red * 0.75);
-                qg = Math.min(255, Math.round(green * 1.25 + 10));
-                qb = Math.round(blue * 0.75);
+                fill = Math.min(1.0, lum * 1.3);
+                color = gray16(Math.min(1.0, lum * 1.18 + 0.05));
             } else if (lum < 0.14) {
-                type = 'shadow'; // Deep rock crevices & couloir shadows
-                glyphSet = SLOPE_CHARS; // Use readable binary & syntax glyphs instead of empty spaces
-                fill = 0.20;
-                qr = Math.max(28, qr);
-                qg = Math.max(40, qg);
-                qb = Math.max(68, qb);
-            } else {
-                type = 'mountain'; // Craggy slate rock faces
+                type = 'shadow';
                 glyphSet = SLOPE_CHARS;
-                fill = Math.max(0.20, lum);
-                qr = Math.max(28, qr);
-                qg = Math.max(44, qg);
-                qb = Math.max(78, qb);
+                fill = 0.20;
+                color = gray16(Math.max(0.14, lum * 1.2));
+            } else {
+                type = (r > nRows * 0.52 && lum < 0.28) ? 'tree' : 'mountain';
+                glyphSet = type === 'tree' ? TREE_CHARS : SLOPE_CHARS;
+                fill = Math.max(0.25, lum);
+                color = gray16(Math.max(0.20, lum * 1.05));
             }
-
-            // Quantize to steps of 16 for high-efficiency run-length grouping in Canvas 2D
-            qr = Math.min(255, Math.round(qr / 16) * 16);
-            qg = Math.min(255, Math.round(qg / 16) * 16);
-            qb = Math.min(255, Math.round(qb / 16) * 16);
 
             row[c] = {
                 fill,
@@ -741,7 +724,7 @@ function buildGridFromImage(img, nRows, nCols) {
                 isMtn: true,
                 type,
                 glyphSet,
-                color: 'rgb(' + qr + ',' + qg + ',' + qb + ')'
+                color
             };
         }
         grid[r] = row;
@@ -1046,8 +1029,8 @@ function renderFrame(time) {
             ctx.restore();
         }
 
-        // Atmospheric twilight grading over photo so colors harmonize with diodesign palette
-        ctx.fillStyle = 'rgba(2, 6, 23, 0.38)';
+        // Neutral dark grading over photo so colors harmonize with 16-gray terminal palette
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.38)';
         ctx.fillRect(0, 0, width, height);
     } else {
         ctx.fillStyle = '#000000';
