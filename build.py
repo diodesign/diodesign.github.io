@@ -23,7 +23,7 @@ TEMPLATES_DIR = 'src/templates'
 STATIC_DIR = 'src/static'
 OUTPUT_DIR = '_site'
 BASE_URL = 'https://diodesign.org'
-PORT = 8000
+PORT = 8001
 
 SERVER_STOPPING = False
 
@@ -166,6 +166,33 @@ def get_last_updated_date():
     return datetime.now(timezone.utc).strftime('%b %d, %Y')
 
 
+def ensure_16_gray_webp(path):
+    """Ensures the generated background WebP strictly uses the 16-level grayscale palette."""
+    if not os.path.exists(path) or not HAS_PIL:
+        return
+
+    img = Image.open(path).convert('RGB')
+    colors = set(img.getdata()) if not hasattr(img, 'get_flattened_data') else set(img.get_flattened_data())
+    if all(r == g == b and (r % 17 == 0) for r, g, b in colors):
+        return
+
+    img_gray = img.convert('L')
+    hist = img_gray.histogram()
+    total = sum(hist)
+    cum = 0
+    p998 = 255
+    for i, c in enumerate(hist):
+        cum += c
+        if cum >= total * 0.998:
+            p998 = max(1, i)
+            break
+
+    lut = [int(round(min(255.0, i * 255.0 / p998) / 17.0) * 17) for i in range(256)]
+    img_g16 = img_gray.point(lut).convert('RGB')
+    img_g16.save(path, 'WEBP', lossless=True, quality=100, method=6)
+    print(f"Quantized {path} to 16-level grayscale WebP")
+
+
 def generate_mask(background_path, output_path):
     """Auto-generates a continuous panoramic transparency mask from the background reference image."""
     if not os.path.exists(background_path):
@@ -256,10 +283,11 @@ def build_site():
                 shutil.copy2(s, d)
         print(f"Copied static assets from {STATIC_DIR} to {OUTPUT_DIR}")
 
-    # Auto-generate mask into _site/ from static background reference image
-    bg_path = os.path.join(STATIC_DIR, 'background.webp')
+    # Ensure _site/background.webp is 16-level grayscale and auto-generate _site/mask.webp
+    site_bg_path = os.path.join(OUTPUT_DIR, 'background.webp')
+    ensure_16_gray_webp(site_bg_path)
     mask_out_path = os.path.join(OUTPUT_DIR, 'mask.webp')
-    generate_mask(bg_path, mask_out_path)
+    generate_mask(site_bg_path, mask_out_path)
 
     generate_sitemap()
     generate_llms_txt()

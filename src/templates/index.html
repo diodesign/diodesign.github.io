@@ -46,40 +46,31 @@
                     <div class="accordion-panel" id="section-projects" role="region" aria-labelledby="trigger-projects">
                         <div class="accordion-inner">
                             <div class="accordion-body">
-                                <div class="project-list">
-                                    <div class="project-card">
-                                        <div class="project-header">
-                                            <h3><a href="https://diosix.org/" target="_blank" rel="noopener">Diosix</a></h3>
-                                            <div class="project-tags">
-                                                <span class="project-tag">zig</span>
-                                                <span class="project-tag">risc-v</span>
-                                                <span class="project-tag">osdev</span>
+                                <ul class="projects-list">
+                                    <li>
+                                        <span class="project-name">Diosix</span>
+                                        <div class="project-details">
+                                            <p>
+                                                An open-source bare-metal multiprocessor hypervisor written in Zig for 64-bit RISC-V systems. Designed to be lightweight, secure, and reliable, with ongoing work toward self-organizing distributed computing where local machine reasoning helps autonomous VM nodes cooperate effectively.
+                                            </p>
+                                            <div class="project-links">
+                                                <a href="https://diosix.org/" target="_blank" rel="noopener">diosix.org &rarr;</a>
+                                                <a href="https://github.com/diodesign/diosix" target="_blank" rel="noopener">Source code &rarr;</a>
                                             </div>
                                         </div>
-                                        <p>
-                                            An open-source bare-metal multiprocessor hypervisor written in Zig for 64-bit RISC-V systems. Designed to be lightweight, secure, and reliable, with ongoing work toward self-organizing distributed computing where local machine reasoning helps autonomous VM nodes cooperate effectively.
-                                        </p>
-                                        <div class="project-links">
-                                            <a href="https://diosix.org/" target="_blank" rel="noopener">diosix.org &rarr;</a>
-                                            <a href="https://github.com/diodesign/diosix" target="_blank" rel="noopener">Source code &rarr;</a>
-                                        </div>
-                                    </div>
-
-                                    <div class="project-card">
-                                        <div class="project-header">
-                                            <h3><a href="https://github.com/diodesign/diosix-agent-skills" target="_blank" rel="noopener">Diosix skills</a></h3>
-                                            <div class="project-tags">
-                                                <span class="project-tag">agentic</span>
+                                    </li>
+                                    <li>
+                                        <span class="project-name">Diosix skills</span>
+                                        <div class="project-details">
+                                            <p>
+                                                Must-have agent skills for those using LLMs to write, review, and maintain high-quality idiomatic Diosix source code.
+                                            </p>
+                                            <div class="project-links">
+                                                <a href="https://github.com/diodesign/diosix-agent-skills" target="_blank" rel="noopener">Install now &rarr;</a>
                                             </div>
                                         </div>
-                                        <p>
-                                            Must-have agent skills for those using LLMs to write, review, and maintain high-quality idiomatic Diosix source code.
-                                        </p>
-                                        <div class="project-links">
-                                            <a href="https://github.com/diodesign/diosix-agent-skills" target="_blank" rel="noopener">Install now &rarr;</a>
-                                        </div>
-                                    </div>
-                                </div>
+                                    </li>
+                                </ul>
                             </div>
                         </div>
                     </div>
@@ -230,7 +221,7 @@
 
                     <!-- Stage 1: Program Counter -->
                     <g class="rv-node active" id="node-pc">
-                        <rect x="14" y="72" width="74" height="72" rx="10" />
+                        <rect x="14" y="72" width="74" height="72" />
                         <text x="51" y="96" class="rv-node-title">PC</text>
                         <text x="51" y="116" class="rv-node-val" id="svg-pc-val">0x80000000</text>
                         <text x="51" y="132" class="rv-node-sub" id="svg-xlen-tag">RV64I</text>
@@ -238,7 +229,7 @@
 
                     <!-- Stage 2: Instruction Decoder -->
                     <g class="rv-node active" id="node-dec">
-                        <rect x="138" y="64" width="110" height="82" rx="10" />
+                        <rect x="138" y="64" width="110" height="82" />
                         <text x="193" y="88" class="rv-node-title">DECODE</text>
                         <text x="193" y="108" class="rv-node-val" id="svg-fmt-val">I-type</text>
                         <text x="193" y="128" class="rv-node-sub" id="svg-op-val">OP-IMM (0x13)</text>
@@ -246,7 +237,7 @@
 
                     <!-- Stage 3A: Register File -->
                     <g class="rv-node" id="node-regs">
-                        <rect x="308" y="56" width="130" height="84" rx="10" />
+                        <rect x="308" y="56" width="130" height="84" />
                         <text x="373" y="77" class="rv-node-title" id="svg-reg-title">64-BIT REGS</text>
                         <text x="373" y="98" class="rv-node-val" id="svg-rs1-val">rs1 (x1): 0x100</text>
                         <text x="373" y="116" class="rv-node-val" id="svg-rs2-val">rs2 (x2): 0x018</text>
@@ -255,7 +246,7 @@
 
                     <!-- Stage 3B: Sign-Extend Immediate Generator -->
                     <g class="rv-node" id="node-imm">
-                        <rect x="308" y="150" width="130" height="50" rx="10" />
+                        <rect x="308" y="150" width="130" height="50" />
                         <text x="373" y="170" class="rv-node-title" id="svg-imm-title">IMM SEXT-64</text>
                         <text x="373" y="189" class="rv-node-val" id="svg-imm-val">+42 (0x2a)</text>
                     </g>
@@ -269,7 +260,7 @@
 
                     <!-- Stage 5: Data Memory / Branch Unit -->
                     <g class="rv-node" id="node-mem">
-                        <rect x="632" y="68" width="80" height="88" rx="10" />
+                        <rect x="632" y="68" width="80" height="88" />
                         <text x="672" y="95" class="rv-node-title" id="svg-mem-title">MEMORY</text>
                         <text x="672" y="116" class="rv-node-val" id="svg-mem-val">Bypass</text>
                         <text x="672" y="135" class="rv-node-sub" id="svg-mem-sub">No R/W</text>
@@ -277,7 +268,7 @@
 
                     <!-- Stage 6: Writeback Register Update -->
                     <g class="rv-node" id="node-wb">
-                        <rect x="726" y="68" width="82" height="88" rx="10" />
+                        <rect x="726" y="68" width="82" height="88" />
                         <text x="767" y="93" class="rv-node-title">RESULT</text>
                         <text x="767" y="115" class="rv-node-val" id="svg-wb-reg">x5 &larr;</text>
                         <text x="767" y="135" class="rv-node-sub" id="svg-wb-val">0x12a</text>
@@ -290,7 +281,8 @@
 
         <div class="panel-footer">
             <p class="panel-copyright">
-                Est. 2002. &copy; 2026 Chris Williams. Last updated {{ last_updated }}. <a href="https://github.com/diodesign/diodesign.github.io">Source code</a> - <a href="https://github.com/diodesign/diodesign.github.io/blob/prod/PRIVACY.md">Privacy policy</a>
+                Est. 2002. &copy; 2026 Chris Williams. Last updated {{ last_updated }}.<br>
+                <a href="https://github.com/diodesign/diodesign.github.io">Source code</a> - <a href="https://github.com/diodesign/diodesign.github.io/blob/prod/PRIVACY.md">Privacy policy</a>
             </p>
         </div>
     </div>
@@ -299,43 +291,43 @@
     <button type="button" class="riscv-chip-btn" id="riscv-chip-btn" title="Open interactive RISC-V explorer" aria-label="Toggle interactive RISC-V ISA explorer">
         <svg viewBox="0 0 120 120" class="riscv-chip-svg" aria-hidden="true">
             <!-- IC Package Pins (Top, Bottom, Left, Right) -->
-            <g class="chip-pins" fill="#93c5fd">
+            <g class="chip-pins" fill="#aaaaaa">
                 <!-- Top pins -->
-                <rect x="25" y="4" width="6" height="11" rx="2" />
-                <rect x="41" y="4" width="6" height="11" rx="2" />
-                <rect x="57" y="4" width="6" height="11" rx="2" />
-                <rect x="73" y="4" width="6" height="11" rx="2" />
-                <rect x="89" y="4" width="6" height="11" rx="2" />
+                <rect x="25" y="4" width="6" height="11" />
+                <rect x="41" y="4" width="6" height="11" />
+                <rect x="57" y="4" width="6" height="11" />
+                <rect x="73" y="4" width="6" height="11" />
+                <rect x="89" y="4" width="6" height="11" />
                 <!-- Bottom pins -->
-                <rect x="25" y="105" width="6" height="11" rx="2" />
-                <rect x="41" y="105" width="6" height="11" rx="2" />
-                <rect x="57" y="105" width="6" height="11" rx="2" />
-                <rect x="73" y="105" width="6" height="11" rx="2" />
-                <rect x="89" y="105" width="6" height="11" rx="2" />
+                <rect x="25" y="105" width="6" height="11" />
+                <rect x="41" y="105" width="6" height="11" />
+                <rect x="57" y="105" width="6" height="11" />
+                <rect x="73" y="105" width="6" height="11" />
+                <rect x="89" y="105" width="6" height="11" />
                 <!-- Left pins -->
-                <rect x="4" y="25" width="11" height="6" rx="2" />
-                <rect x="4" y="41" width="11" height="6" rx="2" />
-                <rect x="4" y="57" width="11" height="6" rx="2" />
-                <rect x="4" y="73" width="11" height="6" rx="2" />
-                <rect x="4" y="89" width="11" height="6" rx="2" />
+                <rect x="4" y="25" width="11" height="6" />
+                <rect x="4" y="41" width="11" height="6" />
+                <rect x="4" y="57" width="11" height="6" />
+                <rect x="4" y="73" width="11" height="6" />
+                <rect x="4" y="89" width="11" height="6" />
                 <!-- Right pins -->
-                <rect x="105" y="25" width="11" height="6" rx="2" />
-                <rect x="105" y="41" width="11" height="6" rx="2" />
-                <rect x="105" y="57" width="11" height="6" rx="2" />
-                <rect x="105" y="73" width="11" height="6" rx="2" />
-                <rect x="105" y="89" width="11" height="6" rx="2" />
+                <rect x="105" y="25" width="11" height="6" />
+                <rect x="105" y="41" width="11" height="6" />
+                <rect x="105" y="57" width="11" height="6" />
+                <rect x="105" y="73" width="11" height="6" />
+                <rect x="105" y="89" width="11" height="6" />
             </g>
 
             <!-- Outer Ceramic/Silicon IC Package Body -->
-            <rect x="14" y="14" width="92" height="92" rx="12" fill="#1e293b" stroke="#60a5fa" stroke-width="2.2" />
-            <!-- Pin-1 Orientation Notch Dot -->
-            <circle cx="23" cy="23" r="2.5" fill="#60a5fa" />
+            <rect x="14" y="14" width="92" height="92" fill="#000000" stroke="#ffffff" stroke-width="0.75" />
+            <!-- Pin-1 Orientation Notch Marker -->
+            <rect x="20" y="20" width="5" height="5" fill="#ffffff" />
 
             <!-- Inner White RISC-V Die Emblem (based on R-on-white.png) -->
             <g transform="translate(28, 28) scale(0.64)">
-                <rect x="0" y="0" width="100" height="100" rx="4" fill="#ffffff" />
-                <!-- RISC-V 'RV' Monogram Cutout in Deep Navy (#0f172a) -->
-                <path fill="#0f172a" d="
+                <rect x="0" y="0" width="100" height="100" fill="#eeeeee" />
+                <!-- RISC-V 'RV' Monogram Cutout in Black (#000000) -->
+                <path fill="#000000" d="
                     M 0,0
                     L 28,0
                     C 45,0 55.5,12 55.5,29.5

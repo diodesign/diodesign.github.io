@@ -48,7 +48,7 @@ This repository contains the source and Python static build script for **[diodes
    python3 build.py --server
    ```
 
-   Then visit [http://localhost:8000](http://localhost:8000). Any edits to files in `src/` or `build.py` automatically rebuild `_site/` so you can simply refresh your browser.
+   Then visit [http://localhost:8001](http://localhost:8001). Any edits to files in `src/` or `build.py` automatically rebuild `_site/` so you can simply refresh your browser.
 
 3. **Clean generated build output**:
 
