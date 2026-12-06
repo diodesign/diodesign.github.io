@@ -1,6 +1,26 @@
 // ============================================================================
-// 1. SINGLE-OPEN EXPANDABLE ACCORDION CONTROLLER
+// 1. SINGLE-OPEN EXPANDABLE ACCORDION CONTROLLER & URL HASH ROUTING
 // ============================================================================
+
+const ACCORDION_SLUGS = ['about', 'projects', 'updates', 'contact'];
+let openAccordionBySlug = null;
+let getActiveAccordionSlug = () => '';
+let setRiscvExplorerOpen = null;
+
+function setUrlHash(slug) {
+    if (typeof window === 'undefined' || !window.history || !window.history.replaceState) return;
+    const base = window.location.pathname + window.location.search;
+    const nextUrl = slug ? `${base}#${slug}` : base;
+    const curUrl = window.location.pathname + window.location.search + window.location.hash;
+    if (curUrl !== nextUrl) {
+        window.history.replaceState(null, '', nextUrl);
+    }
+}
+
+function parseUrlSlug() {
+    if (typeof window === 'undefined') return '';
+    return (window.location.hash || '').replace(/^#\/?/, '').trim().toLowerCase();
+}
 
 function setupAccordion() {
     const accordion = document.getElementById('lab-accordion');
@@ -11,7 +31,17 @@ function setupAccordion() {
     const chipBtn = document.getElementById('riscv-chip-btn');
     const explorerView = document.getElementById('riscv-explorer-view');
 
-    function collapseAllSubPanes() {
+    function getItemSlug(item) {
+        const trigger = item.querySelector('.accordion-trigger');
+        if (!trigger) return '';
+        const trigId = trigger.id || '';
+        if (trigId.startsWith('trigger-')) return trigId.slice('trigger-'.length).toLowerCase();
+        const ctrlId = trigger.getAttribute('aria-controls') || '';
+        if (ctrlId.startsWith('section-')) return ctrlId.slice('section-'.length).toLowerCase();
+        return '';
+    }
+
+    function collapseAllSubPanes(syncUrl = false) {
         items.forEach((item) => {
             if (item.classList.contains('active')) {
                 item.classList.remove('active');
@@ -21,7 +51,29 @@ function setupAccordion() {
                 }
             }
         });
+        if (syncUrl && (!explorerView || explorerView.hidden)) {
+            setUrlHash('');
+        }
     }
+
+    getActiveAccordionSlug = () => {
+        const active = items.find((item) => item.classList.contains('active'));
+        return active ? getItemSlug(active) : '';
+    };
+
+    openAccordionBySlug = (slug, syncUrl = false) => {
+        items.forEach((item) => {
+            const match = slug && getItemSlug(item) === slug;
+            item.classList.toggle('active', Boolean(match));
+            const trigger = item.querySelector('.accordion-trigger');
+            if (trigger) {
+                trigger.setAttribute('aria-expanded', match ? 'true' : 'false');
+            }
+        });
+        if (syncUrl) {
+            setUrlHash(getActiveAccordionSlug());
+        }
+    };
 
     items.forEach((item) => {
         const trigger = item.querySelector('.accordion-trigger');
@@ -29,6 +81,7 @@ function setupAccordion() {
 
         trigger.addEventListener('click', (e) => {
             const isCurrentlyOpen = item.classList.contains('active');
+            const slug = getItemSlug(item);
 
             items.forEach((otherItem) => {
                 otherItem.classList.remove('active');
@@ -41,6 +94,9 @@ function setupAccordion() {
             if (!isCurrentlyOpen) {
                 item.classList.add('active');
                 trigger.setAttribute('aria-expanded', 'true');
+                setUrlHash(slug);
+            } else {
+                setUrlHash('');
             }
 
             if (e && e.detail > 0) {
@@ -70,14 +126,14 @@ function setupAccordion() {
         if (floatingPanel && floatingPanel.contains(e.target)) return;
 
         // Click was outside the main panel: collapse any open accordion sub-pane
-        collapseAllSubPanes();
+        collapseAllSubPanes(true);
     });
 
     // Keyboard accessibility: Escape key collapses open sub-pane
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
             if (explorerView && !explorerView.hidden) return;
-            collapseAllSubPanes();
+            collapseAllSubPanes(true);
         }
     });
 }
@@ -2120,7 +2176,7 @@ function setupRiscvExplorer() {
 
     // Toggle between Program View and RISC-V Explorer View
     const floatingPanel = document.getElementById('floating-panel');
-    const toggleExplorer = (forceOpen) => {
+    const toggleExplorer = (forceOpen, syncUrl = true) => {
         const isOpen = !explorerView.hidden;
         const nextOpen = typeof forceOpen === 'boolean' ? forceOpen : !isOpen;
         programView.hidden = nextOpen;
@@ -2132,7 +2188,12 @@ function setupRiscvExplorer() {
         if (nextOpen) {
             refreshExplorerUI(true);
         }
+        if (syncUrl) {
+            setUrlHash(nextOpen ? 'riscv' : getActiveAccordionSlug());
+        }
     };
+
+    setRiscvExplorerOpen = (open) => toggleExplorer(open, false);
 
     chipBtn.addEventListener('click', () => toggleExplorer());
     if (backBtn) {
@@ -2207,7 +2268,27 @@ if (smallScreenQuery.addEventListener) {
     smallScreenQuery.addEventListener('change', resizeAndRebuild);
 }
 
+function applyUrlHash() {
+    const slug = parseUrlSlug();
+    if (slug === 'riscv') {
+        if (setRiscvExplorerOpen) setRiscvExplorerOpen(true);
+        return;
+    }
+    if (setRiscvExplorerOpen) setRiscvExplorerOpen(false);
+    if (ACCORDION_SLUGS.includes(slug)) {
+        if (openAccordionBySlug) openAccordionBySlug(slug, false);
+    } else if (slug === '') {
+        if (openAccordionBySlug) openAccordionBySlug('', false);
+    }
+}
+
+function setupHashRouting() {
+    applyUrlHash();
+    window.addEventListener('hashchange', applyUrlHash);
+}
+
 setupAccordion();
 setupLandscapeInteractions();
 setupRiscvExplorer();
+setupHashRouting();
 resizeAndRebuild();
