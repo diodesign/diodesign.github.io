@@ -17,7 +17,7 @@ Although the diodesign program does not collect visitor data, loading the websit
 When you visit diodesign.org, your browser automatically connects to two third-party services:
 
 - **GitHub Pages:** The site and its source repository are hosted on GitHub and served by GitHub Pages. When your browser requests the page and its static assets, GitHub receives standard HTTP and network metadata—such as your IP address, browser user-agent, requested URL, timestamp, and referring page—to deliver content and maintain security. See the [GitHub general privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) and [GitHub Pages data collection notice](https://docs.github.com/en/pages/getting-started-with-github-pages/about-github-pages#data-collection).
-- **Google Fonts:** The site loads the Outfit font family from Google Fonts. When your browser fetches the font stylesheet and font files from Google's servers, Google receives your IP address, user-agent, language preferences, and the referring site address. See the [Google privacy policy](https://policies.google.com/privacy) and [Google Fonts privacy FAQ](https://developers.google.com/fonts/faq/privacy).
+- **Google Fonts:** The site loads the IBM Plex Mono font family from Google Fonts. When your browser fetches the font stylesheet and font files from Google's servers, Google receives your IP address, user-agent, language preferences, and the referring site address. See the [Google privacy policy](https://policies.google.com/privacy) and [Google Fonts privacy FAQ](https://developers.google.com/fonts/faq/privacy).
 
 ### User-initiated disclosures
 
